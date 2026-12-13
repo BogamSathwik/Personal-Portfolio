@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sathwik — Portfolio</title>
+<meta name="description" content="Sathwik — AI website builder and software-related services.">
+<meta name="theme-color" content="#03050b">
+<!-- Pick day/night + moon position BEFORE first paint (no flash of wrong sky) -->
+<script>
+try { document.documentElement.dataset.sky = localStorage.getItem('sky') === 'day' ? 'day' : 'night'; }
+catch (e) { document.documentElement.dataset.sky = 'night'; }
+(function () {
+  var r = document.documentElement, w = innerWidth, h = Math.max(innerHeight, 520), k = Math.max(w / 1280, h / 720);
+  r.style.setProperty('--moon-x', ((w - 1280 * k) * 0.5 + 925 * k).toFixed(0) + 'px');
+  r.style.setProperty('--moon-y', ((h - 720 * k) * 0.75 + 100 * k).toFixed(0) + 'px');
+  r.style.setProperty('--sun-drop', ((575 - 100) * k + 120).toFixed(0) + 'px');
+})();
+(function () { /* preload fonts without blocking first paint */
+  var href = 'https://fonts.googleapis.com/css2?family=Anton&family=Londrina+Solid:wght@900&family=Caveat:wght@600;700&display=swap';
+  var l = document.createElement('link'); l.rel = 'preload'; l.as = 'style'; l.href = href;
+  l.onload = function () { this.onload = null; this.rel = 'stylesheet'; };
+  document.head.appendChild(l);
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2303050b'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-weight='900' font-size='34' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/sky.css">
+<link rel="stylesheet" href="css/projects.css">
+</head>
+<body>
+<main class="stage" id="stage" data-mode="idle" data-look="classic">
+
+  <!-- ▓▓ Sky (painted gradient world + canvas stars + hills) ▓▓ -->
+  <div class="sky sky--night" aria-hidden="true">
+    <div class="sky__painting"></div>
+    <canvas class="sky__nightcanvas" id="nightSky"></canvas>
+    <i class="sky__moon"></i>
+  </div>
+  <div class="sky sky--day" aria-hidden="true">
+    <div class="sky__painting"></div>
+    <i class="sky__sundisk"></i>
+    <div class="day-cloud dc1"></div><div class="day-cloud dc2"></div><div class="day-cloud dc3"></div>
+  </div>
+  <svg class="hills" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+    <path class="hills__far"  d="M0 150 Q 240 70 520 120 T 1040 105 T 1440 130 V220 H0 Z"/>
+    <path class="hills__near" d="M0 185 Q 300 120 640 165 T 1180 155 T 1440 175 V220 H0 Z"/>
+  </svg>
+  <i class="sky__dusk" aria-hidden="true"></i>
+  <button class="celestial" id="celestial" type="button" aria-label="Switch to day mode" title="Click the moon for day"></button>
+
+
+  <!-- project backdrops mount here -->
+  <div class="backdrops" id="backdrops" aria-hidden="true"></div>
+
+  <!-- ▓▓ Top nav pill ▓▓ -->
+  <header class="nav" id="nav">
+    <button class="nav__brand" type="button" data-action="home"><i></i><span id="brandName">Sathwik</span></button>
+    <button class="nav__more" id="navMore" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="navLinks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="bar1" d="M5 8h14"/><path class="bar2" d="M5 16h14"/></svg>
+    </button>
+    <nav class="nav__links" id="navLinks" aria-label="Sections">
+      <button type="button" data-action="about">About</button>
+      <button type="button" data-action="projects">Projects</button>
+      <button type="button" data-action="whatsapp">WhatsApp</button>
+      <button type="button" data-action="contact">Contact</button>
+    </nav>
+    <button class="nav__sky" id="skyToggle" type="button" aria-label="Switch to day mode">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <g class="sun"><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/><path d="M12 3.6v2M12 18.4v2M3.6 12h2M18.4 12h2M6.1 6.1l1.4 1.4M16.5 16.5l1.4 1.4M6.1 17.9l1.4-1.4M16.5 7.5l1.4-1.4"/></g>
+        <path class="moon" d="M19.2 14.3A7.6 7.6 0 0 1 9.7 4.8a7.6 7.6 0 1 0 9.5 9.5z" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+    <button class="nav__sound" id="soundToggle" type="button" aria-pressed="true" aria-label="Sound on">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/>
+        <path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path class="mute" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </header>
+
+  <h1 class="sr-only" id="pageTitle">Sathwik</h1>
+
+  <!-- ▓▓ Giant frosted-glass name ▓▓ -->
+  <div class="bigname" id="bigname" aria-hidden="true">
+    <span class="bigname__base"></span>
+    <span class="bigname__glass"></span>
+    <span class="bigname__glow"></span>
+  </div>
+
+
+  <!-- About / Contact split panels -->
+  <div class="bgpanel" id="bgpanel">
+    <div class="bgpanel__side bgpanel__side--left" id="panelLeft"></div>
+    <div class="bgpanel__side bgpanel__side--right" id="panelRight"></div>
+  </div>
+
+  <!-- logo bursts live BEHIND the mascot -->
+  <div class="bursts" id="bursts"></div>
+
+  <!-- ▓▓ Mascot ▓▓ -->
+  <div class="mascot2d" id="mascot" role="img" aria-label="Mascot that leans towards your cursor. Click it." tabindex="0">
+    <div class="mascot2d__bob" id="mascotBob">
+      <div class="mascot2d__squash" id="mascotSquash">
+        <!-- own-image slot: used when MASCOT_IMAGE is set in config.js -->
+        <img class="mascot2d__img" id="mascotImg" alt="" draggable="false" hidden>
+        <!-- placeholder character (replace with your artwork — see README) -->
+        <svg class="mascot2d__svg" id="mascotSvg" viewBox="0 0 400 400" aria-hidden="true">
+          <path d="M78 400 Q86 288 200 278 Q314 288 322 400 Z" fill="#2456a6"/>
+          <path d="M78 400 Q86 288 200 278 Q314 288 322 400 Z" fill="url(#shirtShade)"/>
+          <path d="M168 272 L200 322 L232 272 L216 262 L200 288 L184 262 Z" fill="#0e2c52"/>
+          <rect x="178" y="224" width="44" height="52" rx="14" fill="#e8b08a"/>
+          <ellipse cx="200" cy="152" rx="76" ry="84" fill="#f3c298"/>
+          <path d="M124 150 Q118 58 200 54 Q284 58 278 148 Q282 100 244 88 Q210 78 190 96 Q140 92 130 140 Q126 152 124 150Z" fill="#2b211c"/>
+          <ellipse cx="168" cy="152" rx="17" ry="20" fill="#fff"/>
+          <ellipse cx="232" cy="152" rx="17" ry="20" fill="#fff"/>
+          <circle class="pupil" cx="168" cy="154" r="8.5" fill="#241a14"/>
+          <circle class="pupil" cx="232" cy="154" r="8.5" fill="#241a14"/>
+          <path class="brow" d="M150 126 Q168 118 186 125" stroke="#2b211c" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path class="brow" d="M214 125 Q232 118 250 126" stroke="#2b211c" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <ellipse cx="140" cy="188" rx="15" ry="9" fill="#f0917f" opacity=".55"/>
+          <ellipse cx="260" cy="188" rx="15" ry="9" fill="#f0917f" opacity=".55"/>
+          <path d="M178 196 Q200 214 222 196" stroke="#8a4b32" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <defs><linearGradient id="shirtShade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#000000" stop-opacity=".22"/>
+          </linearGradient></defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- hover-menu arrows + labels -->
+  <svg class="arrows" id="arrows" aria-hidden="true">
+    <defs>
+      <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="roughText" x="-8%" y="-20%" width="116%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="2" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+    <g id="arrowLayer" filter="url(#rough)"></g>
+  </svg>
+  <div class="labels" id="labels"></div>
+  <p class="hint" id="hint" aria-hidden="true">hover me</p>
+
+  <!-- look picker (left wheel) -->
+  <aside class="picker" id="picker" aria-label="Choose a look">
+    <div class="picker__ring" aria-hidden="true"></div>
+    <div class="picker__list" id="pickerList" role="listbox" tabindex="0" aria-label="Looks"></div>
+    <div class="picker__meta"><strong id="pickerName"></strong><span id="pickerCount"></span></div>
+    <span class="picker__scroll" aria-hidden="true">scroll</span>
+  </aside>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+</main>
+
+<svg id="glassDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+/* Project backdrops: clicking a project logo expands its world from the chip
+   position (circular clip-path) and shows a pill card on top. */
+.pcard {
+  position: absolute; z-index: 32; left: 50%; top: 86px; translate: -50% -12px;
+  display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 18px; border-radius: 999px;
+  background: var(--glass); box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  color: var(--ink); font-family: var(--ui); font-size: 13px; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .3s ease, translate .4s var(--ease);
+}
+.pcard.is-on { opacity: 1; translate: -50% 0; pointer-events: auto; transition-delay: .35s; }
+.pcard__name { font-weight: 700; }
+.pcard__about { color: var(--ink-2); }
+.pcard__visit { color: var(--on-solid); background: var(--solid); text-decoration: none; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
+.pcard__close { width: 28px; height: 28px; border: 0; border-radius: 50%; cursor: pointer; background: rgba(var(--ink-rgb),.1); color: var(--ink); font-size: 13px; }
+
+.backdrops { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.backdrop {
+  position: absolute; inset: 0; overflow: hidden; visibility: hidden;
+  clip-path: circle(0 at var(--o, 50% 50%));
+  transition: clip-path .75s cubic-bezier(.6,0,.8,.4), visibility 0s .75s;
+}
+.backdrop.is-on { clip-path: circle(150% at var(--o, 50% 50%)); visibility: visible; transition: clip-path 1.1s cubic-bezier(.2,.7,.2,1), visibility 0s; }
+.backdrop:not(.is-on) * { animation-play-state: paused !important; }
+
+/* generic worlds, tinted by each project's colour */
+.bd-sunny { background: radial-gradient(120% 90% at 50% 110%, var(--c) 0%, #ffe98a 55%, #fff4c4 100%); }
+.bd-sun { position: absolute; left: 50%; top: 36%; width: 90vmax; aspect-ratio: 1; translate: -50% -50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.22) 0 8deg, rgba(255,255,255,0) 8deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 10%, transparent 62%); mask: radial-gradient(circle, #000 10%, transparent 62%);
+  animation: bd-spin 60s linear infinite; }
+.bd-orb { position: absolute; border-radius: 50%; background: var(--c); opacity: .7; filter: blur(1px); animation: bd-rise linear infinite; }
+@keyframes bd-spin { to { rotate: 360deg; } }
+@keyframes bd-rise { from { transform: translate(0,0) rotate(0); } to { transform: translate(var(--sway,20px), -115vh) rotate(var(--spin,120deg)); } }
+
+.bd-night { background: linear-gradient(180deg, #07081c 0%, var(--c) 60%, #3a2c4a 130%); }
+.bd-star { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; animation: bd-twinkle 4s ease-in-out infinite alternate; }
+.bd-glow { position: absolute; left: 0; right: 0; bottom: 0; height: 55%; background: radial-gradient(80% 70% at 50% 100%, rgba(255,190,110,.28), rgba(255,190,110,0) 70%); }
+.bd-city { position: absolute; left: 0; bottom: 0; width: 100%; height: 42vh; }
+@keyframes bd-twinkle { from { opacity: .15; scale: .6; } to { opacity: .9; scale: 1; } }
+
+.bd-gridworld { background: linear-gradient(180deg, #07041a 0%, var(--c) 55%, #07041a 115%); }
+.bd-planet { position: absolute; left: 50%; top: 38%; width: min(44vmin,380px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, rgba(255,255,255,.5), var(--c) 45%, rgba(0,0,0,.55) 100%);
+  filter: drop-shadow(0 0 26px var(--c)); opacity: .9; animation: bd-bob 7s ease-in-out infinite alternate; }
+@keyframes bd-bob { from { transform: translateY(-8px); } to { transform: translateY(10px); } }
+.bd-floor { position: absolute; left: -50%; right: -50%; bottom: 0; height: 42%; perspective: 300px; overflow: hidden;
+  -webkit-mask: linear-gradient(transparent, #000 35%); mask: linear-gradient(transparent, #000 35%); }
+.bd-gridfloor { position: absolute; inset: -100% 0 0 0;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.5) 0 2px, transparent 2px 70px),
+              repeating-linear-gradient(0deg, rgba(255,255,255,.5) 0 2px, transparent 2px 70px);
+  transform: rotateX(62deg); transform-origin: 50% 100%; animation: bd-gridmove 2.4s linear infinite; }
+@keyframes bd-gridmove { to { background-position: 0 70px, 0 70px; } }
+
+@media (max-width: 760px) { .pcard__about { display: none; } .pcard { top: 70px; } }
+@media (prefers-reduced-motion: reduce) { .backdrop * { animation: none !important; } }
