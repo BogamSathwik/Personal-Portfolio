@@ -481,6 +481,7 @@ function cancelHide() { clearTimeout(hideTimer); hideTimer = 0; }
 
 function setMode(next) {
   if (next === mode) return;
+  navEl.classList.remove('is-open'); navMore.setAttribute('aria-expanded', 'false'); // tapping a menu row always closes the panel
   if (next !== 'projects') closeBackdrop();
   mode = next;
   stage.dataset.mode = next;

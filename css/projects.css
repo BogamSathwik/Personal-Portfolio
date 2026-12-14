@@ -9,6 +9,8 @@
   opacity: 0; pointer-events: none; transition: opacity .3s ease, translate .4s var(--ease);
 }
 .pcard.is-on { opacity: 1; translate: -50% 0; pointer-events: auto; transition-delay: .35s; }
+/* stronger tint at night so text never fights the moon/sky showing through */
+:root[data-sky='night'] .pcard { background: linear-gradient(rgba(18,26,48,.82), rgba(18,26,48,.68)); }
 .pcard__name { font-weight: 700; }
 .pcard__about { color: var(--ink-2); }
 .pcard__visit { color: var(--on-solid); background: var(--solid); text-decoration: none; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
@@ -81,13 +83,13 @@
   .project-row {
     display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px;
     border-radius: 18px; border: 1px solid rgba(var(--ink-rgb), .14); cursor: pointer; text-align: left;
-    background: linear-gradient(rgba(13,20,38,.74), rgba(13,20,38,.58));
+    background: linear-gradient(rgba(13,20,38,.88), rgba(13,20,38,.78));
     -webkit-backdrop-filter: blur(12px) saturate(1.25); backdrop-filter: blur(12px) saturate(1.25);
     box-shadow: 0 10px 30px rgba(0,0,0,.35);
     opacity: 0; transform: translateY(14px) scale(.98);
   }
   :root[data-sky='day'] .project-row {
-    background: linear-gradient(rgba(255,255,255,.74), rgba(255,255,255,.55));
+    background: linear-gradient(rgba(255,255,255,.92), rgba(255,255,255,.82));
   }
   .stage[data-mode='projects'] .project-row {
     animation: row-in .55s var(--spring) forwards;
