@@ -41,7 +41,7 @@ export const MENU = [
 // backdrop style: 'sunny' | 'night' | 'grid'). Placeholders for now.
 export const PROJECTS = [
   { name: 'MyBlocks Estates', url: 'https://real-estate-application-6.vercel.app/', logo: '', color: '#78836b', style: 'night', about: 'Real estate marketplace & operations platform' },
-  { name: 'Project Two', url: 'https://example.com', logo: '', color: '#685aca', style: 'grid',  about: 'One line describing project two' },
+  { name: 'Agents Marketplace', url: 'https://agentsmarketplace-eight.vercel.app/', logo: '', color: '#6366f1', style: 'grid', about: 'One-stop shop for AI agents, official software & implementation experts' },
   { name: 'Project Three', url: 'https://example.com', logo: '', color: '#1c1c3a', style: 'night', about: 'One line describing project three' },
 ];
 
