@@ -335,6 +335,12 @@ button.bgpanel__big:hover, button.bgpanel__big:focus-visible { filter: brightnes
 /* ── Small screens ── */
 @media (max-width: 760px) {
   .nav { top: max(12px, env(safe-area-inset-top)); }
+  /* The menu panel is a CHILD of the pill: a backdrop-filter on the pill makes
+     it a backdrop boundary, so the panel's own blur would only sample the pill
+     box and stay sharp over the page (ghosting picker/name/labels through).
+     Dropping the pill's blur on mobile (its dark tint still reads as glass)
+     lets the panel blur over the full page — same effect as the Visit popup. */
+  .nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
   /* About/Contact: shrink the mascot to the bottom so the stacked panels get the top half */
   .stage[data-mode='about'] .mascot2d, .stage[data-mode='contact'] .mascot2d { transform: translateX(-50%) scale(.58); }
   .stage[data-mode='projects'] .mascot2d__bob { scale: .68; }
