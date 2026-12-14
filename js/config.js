@@ -30,8 +30,8 @@ export const WHATSAPP = {
 
 // Menu entries: 'about' | 'projects' | 'contact' | 'whatsapp' (external) | https:// link
 export const MENU = [
-  { label: 'About', action: 'about' },
   { label: 'Projects', action: 'projects' },
+  { label: 'About', action: 'about' },
   { label: 'WhatsApp', action: 'whatsapp' },
   { label: 'Contact', action: 'contact' },
 ];
