@@ -53,5 +53,6 @@ export const LOOKS = [
 ];
 
 // Your mascot artwork (transparent PNG, processed from images/good1.png;
+// phones automatically load the smaller "me-mobile.png" rendition if present;
 // the good.png cutout experiment is kept as assets/mascot/me-good-cutout.png)
 export const MASCOT_IMAGE = 'assets/mascot/me.png';

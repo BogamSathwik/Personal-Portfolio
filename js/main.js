@@ -28,7 +28,10 @@ document.querySelector('#pageTitle').textContent = SITE.brand;
 // Optional own mascot artwork
 if (MASCOT_IMAGE) {
   const img = $('#mascotImg');
-  img.src = MASCOT_IMAGE;
+  // phones get the smaller "-mobile" rendition when present (faster decode)
+  const mobileSrc = MASCOT_IMAGE.replace(/(\.[a-z0-9]+)$/i, '-mobile$1');
+  img.src = Math.min(innerWidth, innerHeight) <= 760 ? mobileSrc : MASCOT_IMAGE;
+  img.onerror = () => { img.src = MASCOT_IMAGE; };
   img.onload = () => { img.hidden = false; $('#mascotSvg').style.display = 'none'; layout(); };
 }
 
@@ -40,6 +43,7 @@ const THEMES = {
 let theme = THEMES.classic;
 
 function writeName(text) {
+  delete big.dataset.glassKey; // letters changed: glass clips must be rebuilt
   for (const span of big.children) {
     span.textContent = '';
     [...text].forEach((ch, i) => {
@@ -58,6 +62,10 @@ function buildGlass() {
   const letters = [...big.querySelector('.bigname__glass').children];
   if (!letters.length) return;
   const cs = getComputedStyle(letters[0]);
+  // skip the rebuild when font/size/style are unchanged (layout() runs often)
+  const glassKey = `${cs.fontFamily}|${cs.fontSize}|${cs.fontWeight}|${cs.fontStyle}`;
+  if (big.dataset.glassKey === glassKey) return;
+  big.dataset.glassKey = glassKey;
   const probe = document.createElement('b');
   probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
   letters[0].appendChild(probe);
@@ -80,6 +88,7 @@ function buildGlass() {
   });
 }
 
+let themeLayoutTimer = 0;
 function applyTheme(id, rewrite = true) {
   theme = THEMES[id] || THEMES.classic;
   stage.dataset.look = id;
@@ -89,11 +98,22 @@ function applyTheme(id, rewrite = true) {
   stage.style.setProperty('--name-lh', theme.lh);
   stage.style.setProperty('--name-style', theme.italic ? 'italic' : 'normal');
   stage.style.setProperty('--glyph-pad', theme.pad || '0px');
+  // Letters themselves don't change between looks — only the font does.
+  // Rewriting them would replay the entrance animation and force a glass
+  // rebuild on every picker detent; restyle in place instead.
   if (rewrite) writeName(SITE.uppercase === false ? SITE.name : SITE.name.toUpperCase());
   const face = `${theme.italic ? 'italic ' : ''}${theme.weight} 80px ${theme.font}`;
-  const shown = () => { layout(); stage.classList.add('name-ready'); };
-  const p = (document.fonts?.load(face) || Promise.resolve()).then(() => document.fonts?.ready);
-  Promise.race([p, new Promise((r) => setTimeout(r, 2500))]).then(shown, shown);
+  // Heavy part (layout + glass clip rebuild) is coalesced: rapid switches
+  // during a picker fling only pay for it once, shortly after settling.
+  const rebuild = () => {
+    clearTimeout(themeLayoutTimer);
+    themeLayoutTimer = setTimeout(() => { layout(); stage.classList.add('name-ready'); }, rewrite ? 0 : 90);
+  };
+  if (document.fonts?.check(face)) rebuild();
+  else {
+    const p = (document.fonts?.load(face) || Promise.resolve()).then(() => document.fonts?.ready);
+    Promise.race([p, new Promise((r) => setTimeout(r, 2500))]).then(rebuild, rebuild);
+  }
 }
 
 // ── geometry (measured from the mascot element itself) ──
@@ -444,7 +464,7 @@ function layout() {
   G.nameY = nameY;
   stage.style.setProperty('--name-y', nameY.toFixed(1) + 'px');
   big.style.setProperty('--spot', Math.round(clamp(nameSize * .75, 140, 320)) + 'px');
-  if (stage.classList.contains('name-ready')) buildGlass();
+  if (stage.classList.contains('name-ready') && !narrow) buildGlass(); // glass layer is hidden on phones (perf)
 
   // menu arrows + labels
   for (const m of menu) {
@@ -664,14 +684,15 @@ function showVariant(i, animate = true) {
   currentLook = i;
   pickerName.textContent = LOOKS[i].label;
   pickerCount.textContent = `${pad2(i + 1)} / ${pad2(LOOKS.length)}`;
-  applyTheme(LOOKS[i].theme || LOOKS[i].id);
+  applyTheme(LOOKS[i].theme || LOOKS[i].id, false);
   if (animate && !reduced()) {
+    // Compositor-only dip (opacity/transform): animating a blur filter over the
+    // full-size portrait was the main source of switch lag on low-end phones.
     mascotEl.animate([
-      { opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)', filter: 'blur(0px)' },
-      { opacity: 0, transform: `translateX(-50%) translateY(${-dir * 4}%) scale(.97)`, filter: 'blur(8px)', offset: .4 },
-      { opacity: 0, transform: `translateX(-50%) translateY(${dir * 5}%) scale(.96)`, filter: 'blur(10px)', offset: .41 },
-      { opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)', filter: 'blur(0px)' },
-    ], { duration: 560, easing: 'cubic-bezier(.22,1,.36,1)' });
+      { opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)' },
+      { opacity: .25, transform: `translateX(-50%) translateY(${-dir * 3}%) scale(.975)`, offset: .45 },
+      { opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)' },
+    ], { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' });
   }
   if (isPanelMode(mode)) { renderPanel(mode); layoutPanel(); }
 }
@@ -813,6 +834,8 @@ window.addEventListener('resize', () => {
   resizeRaf = requestAnimationFrame(() => { layout(); sizeCanvases(); scrollToVariant(currentLook, false); paintPicker(); });
 });
 document.fonts?.ready.then(() => { layout(); buildGlass(); });
+// preload every look's display font while idle, so switching never waits on a download
+['400 80px Anton', '900 80px "Londrina Solid"'].forEach((f) => document.fonts?.load(f).catch(() => {}));
 
 applyTheme(LOOKS[0].id, true);
 fitMoon();

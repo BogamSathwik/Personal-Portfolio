@@ -294,6 +294,10 @@ button.bgpanel__big:hover, button.bgpanel__big:focus-visible { filter: brightnes
   .stage[data-mode='projects'] .mascot2d__bob { scale: .68; }
   .hint { font-size: 21px; }
   .label:not(.label--back) { font-size: 25px; }
+  /* low-end phones: the per-letter backdrop-blur layer is the costliest paint on
+     the page — hide it; the base layer's gradient fill + rim still reads as glass */
+  .bigname__glass { display: none; }
+  .bigname i { animation-duration: .45s; }
   .nav__more { display: block; }
   .nav__links {
     position: absolute; top: calc(100% + 8px); left: 50%; flex-direction: column; gap: 2px; min-width: 168px; padding: 6px;
