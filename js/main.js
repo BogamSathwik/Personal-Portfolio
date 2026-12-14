@@ -89,31 +89,65 @@ function buildGlass() {
 }
 
 let themeLayoutTimer = 0;
-function applyTheme(id, rewrite = true) {
-  theme = THEMES[id] || THEMES.classic;
-  stage.dataset.look = id;
-  stage.style.setProperty('--name-font', theme.font);
-  stage.style.setProperty('--name-weight', theme.weight);
-  stage.style.setProperty('--name-ls', theme.ls);
-  stage.style.setProperty('--name-lh', theme.lh);
-  stage.style.setProperty('--name-style', theme.italic ? 'italic' : 'normal');
-  stage.style.setProperty('--glyph-pad', theme.pad || '0px');
+let nameAnim = null, pendingLook = 'classic';
+const faceOf = (t) => `${t.italic ? 'italic ' : ''}${t.weight} 80px ${t.font}`;
+function applyThemeVars(t) {
+  stage.style.setProperty('--name-font', t.font);
+  stage.style.setProperty('--name-weight', t.weight);
+  stage.style.setProperty('--name-ls', t.ls);
+  stage.style.setProperty('--name-lh', t.lh);
+  stage.style.setProperty('--name-style', t.italic ? 'italic' : 'normal');
+  stage.style.setProperty('--glyph-pad', t.pad || '0px');
+}
+function rebuildName() { layout(); stage.classList.add('name-ready'); }
+
+function applyTheme(id, rewrite = true, animate = true) {
+  const next = THEMES[id] || THEMES.classic;
+  theme = next;
+  pendingLook = id;
   // Letters themselves don't change between looks — only the font does.
-  // Rewriting them would replay the entrance animation and force a glass
-  // rebuild on every picker detent; restyle in place instead.
+  // Rewriting them would replay the entrance animation on every switch.
   if (rewrite) writeName(SITE.uppercase === false ? SITE.name : SITE.name.toUpperCase());
-  const face = `${theme.italic ? 'italic ' : ''}${theme.weight} 80px ${theme.font}`;
-  // Heavy part (layout + glass clip rebuild) is coalesced: rapid switches
-  // during a picker fling only pay for it once, shortly after settling.
-  const rebuild = () => {
-    clearTimeout(themeLayoutTimer);
-    themeLayoutTimer = setTimeout(() => { layout(); stage.classList.add('name-ready'); }, rewrite ? 0 : 90);
-  };
-  if (document.fonts?.check(face)) rebuild();
-  else {
-    const p = (document.fonts?.load(face) || Promise.resolve()).then(() => document.fonts?.ready);
-    Promise.race([p, new Promise((r) => setTimeout(r, 2500))]).then(rebuild, rebuild);
+  const face = faceOf(next);
+
+  if (rewrite || !animate || reduced()) {
+    stage.dataset.look = id;
+    applyThemeVars(next);
+    // Heavy part (layout + glass clip rebuild) is coalesced: rapid switches
+    // during a picker fling only pay for it once, shortly after settling.
+    const rebuild = () => {
+      clearTimeout(themeLayoutTimer);
+      themeLayoutTimer = setTimeout(rebuildName, rewrite ? 0 : 90);
+    };
+    if (document.fonts?.check(face)) rebuild();
+    else {
+      const p = (document.fonts?.load(face) || Promise.resolve()).then(() => document.fonts?.ready);
+      Promise.race([p, new Promise((r) => setTimeout(r, 2500))]).then(rebuild, rebuild);
+    }
+    return;
   }
+
+  // Premium switch: the name softly shrinks/blurs/fades out, the font swap +
+  // glass rebuild happens at the invisible midpoint, then it eases back in at
+  // a slightly larger scale — no glyph snap, no clip mismatch, no size jump.
+  // Rapid re-switches just update the pending target; one animation at a time.
+  if (nameAnim) return;
+  const blur = innerWidth <= 760 ? '0px' : '8px'; // no filter repaint cost on phones
+  nameAnim = big.animate([
+    { opacity: 1, scale: '1', filter: 'blur(0px)' },
+    { opacity: 0, scale: '.985', filter: `blur(${blur})` },
+    { opacity: 0, scale: '1.012', filter: `blur(${blur})` },
+    { opacity: 1, scale: '1', filter: 'blur(0px)' },
+  ], { duration: 480, easing: 'cubic-bezier(.22,1,.36,1)' });
+  setTimeout(() => {
+    stage.dataset.look = pendingLook;
+    applyThemeVars(theme);
+    rebuildName();
+    // if that font somehow still isn't in, fix the clips the moment it arrives
+    const f = faceOf(theme);
+    if (!document.fonts?.check(f)) document.fonts?.load(f).then(() => rebuildName()).catch(() => {});
+  }, 190);
+  nameAnim.onfinish = nameAnim.oncancel = () => { nameAnim = null; };
 }
 
 // ── geometry (measured from the mascot element itself) ──
@@ -613,7 +647,7 @@ function setSky(next) {
   root.dataset.sky = next;
   try { localStorage.setItem('sky', next); } catch {}
   paintSky();
-  applyTheme(LOOKS[currentLook]?.id || 'classic', false);
+  applyTheme(LOOKS[currentLook]?.id || 'classic', false, false);
   setTimeout(() => { layout(); fitMoon(); }, 60);
 }
 let skyBusy = false;
@@ -692,7 +726,7 @@ function showVariant(i, animate = true) {
       { opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)' },
       { opacity: .25, transform: `translateX(-50%) translateY(${-dir * 3}%) scale(.975)`, offset: .45 },
       { opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)' },
-    ], { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' });
+    ], { duration: 480, easing: 'cubic-bezier(.22,1,.36,1)' });
   }
   if (isPanelMode(mode)) { renderPanel(mode); layoutPanel(); }
 }
