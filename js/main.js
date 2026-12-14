@@ -314,7 +314,7 @@ function buildBackdrop(p, idx) {
 let lastProjectTap = { i: -1, t: 0 };
 function handleProjectTap(i, el) {
   const now = performance.now();
-  if (lastProjectTap.i === i && now - lastProjectTap.t < 350) {
+  if (lastProjectTap.i === i && now - lastProjectTap.t < 400) {
     lastProjectTap = { i: -1, t: 0 };
     sfx.swap();
     window.open(PROJECTS[i].url, '_blank', 'noopener');
@@ -365,7 +365,7 @@ PROJECTS.forEach((p, i) => {
     `<span class="project-row__icon${p.logo ? '' : ' project-row__icon--mono'}">${face}</span>` +
     `<span class="project-row__text"><strong>${esc(p.name)}</strong><small>${esc(p.about)}</small></span>` +
     `<span class="project-row__go" aria-hidden="true">›</span>`;
-  row.addEventListener('click', () => handleProjectTap(i, row));
+  row.addEventListener('click', (e) => { e.stopPropagation(); handleProjectTap(i, row); });
   projectListEl.appendChild(row);
 });
 
@@ -667,7 +667,7 @@ function boopMascot() {
   ], { duration: 420, easing: 'linear' });
 }
 stage.addEventListener('click', (e) => {
-  if (e.target.closest('.label,.chip,.picker,.nav,.bgpanel__side > *, .pcard')) return;
+  if (e.target.closest('.label,.chip,.project-row,.picker,.nav,.bgpanel__side > *, .pcard')) return;
   const r = stage.getBoundingClientRect();
   const x = e.clientX - r.left, y = e.clientY - r.top;
   if (overMascot(x, y)) {
