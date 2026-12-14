@@ -105,12 +105,12 @@ function rebuildName() { layout(); stage.classList.add('name-ready'); }
 // font swap. WAAPI so it composes with the CSS float/entrance animations
 // instead of replacing them; cancelled cleanly on rapid re-switches.
 function revealName() {
-  const blur = innerWidth <= 760 ? '0px' : '5px';
   big.querySelectorAll('i').forEach((l) => {
     l.getAnimations().forEach((a) => { if (a.id === 'name-reveal') a.cancel(); });
+    // opacity/transform only — per-letter blur filters repainted the glass layer every frame
     const a = l.animate([
-      { opacity: 0, transform: 'translateY(.07em) scale(.96)', filter: `blur(${blur})` },
-      { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0px)' },
+      { opacity: 0, transform: 'translateY(.07em) scale(.96)' },
+      { opacity: 1, transform: 'translateY(0) scale(1)' },
     ], {
       duration: 360,
       delay: Number(l.style.getPropertyValue('--i') || 0) * 32,
@@ -152,11 +152,11 @@ function applyTheme(id, rewrite = true, animate = true) {
   // a slightly larger scale — no glyph snap, no clip mismatch, no size jump.
   // Rapid re-switches just update the pending target; one animation at a time.
   if (nameAnim) return;
-  const blur = innerWidth <= 760 ? '0px' : '8px'; // no filter repaint cost on phones
+  stage.classList.add('is-name-switching'); // pause the ambient float during the switch
   nameAnim = big.animate([
-    { opacity: 1, scale: '1', filter: 'blur(0px)', easing: 'cubic-bezier(.4,0,.7,.4)' },
-    { opacity: 0, scale: '.985', filter: `blur(${blur})`, offset: .18 },
-    { opacity: 1, scale: '1', filter: 'blur(0px)' },
+    { opacity: 1, scale: '1', easing: 'cubic-bezier(.4,0,.7,.4)' },
+    { opacity: 0, scale: '.985', offset: .18 },
+    { opacity: 1, scale: '1' },
   ], { duration: 620, easing: 'cubic-bezier(.22,1,.36,1)' });
   setTimeout(() => {
     stage.dataset.look = pendingLook;
@@ -167,7 +167,7 @@ function applyTheme(id, rewrite = true, animate = true) {
     const f = faceOf(theme);
     if (!document.fonts?.check(f)) document.fonts?.load(f).then(() => rebuildName()).catch(() => {});
   }, 115);
-  nameAnim.onfinish = nameAnim.oncancel = () => { nameAnim = null; };
+  nameAnim.onfinish = nameAnim.oncancel = () => { nameAnim = null; stage.classList.remove('is-name-switching'); };
 }
 
 // ── geometry (measured from the mascot element itself) ──
@@ -754,8 +754,13 @@ function scrollToVariant(i, smooth = true) {
   i = clamp(i, 0, LOOKS.length - 1);
   pickerList.scrollTo({ [isHz() ? 'left' : 'top']: i * itemSize(), behavior: smooth ? 'smooth' : 'instant' });
 }
-let swapTimer = 0;
+let swapTimer = 0, pickerScrollTimer = 0;
 pickerList.addEventListener('scroll', () => {
+  // while scrolling: pause the name float + star canvas so nothing competes with the gesture
+  pickerScrollHold = true;
+  stage.classList.add('is-picker-scrolling');
+  clearTimeout(pickerScrollTimer);
+  pickerScrollTimer = setTimeout(() => { pickerScrollHold = false; stage.classList.remove('is-picker-scrolling'); }, 160);
   listPos = isHz() ? pickerList.scrollLeft : pickerList.scrollTop;
   const idx = paintPicker();
   if (!pickerReady || idx === currentLook) return;
@@ -787,7 +792,7 @@ stage.classList.toggle('has-one-look', LOOKS.length < 2);
 const nightCv = $('#nightSky');
 let stars = [], meteors = [], nextMeteor = 4, clockT = 0;
 function sizeCanvas(cv) {
-  const dpr = Math.min(devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
+  const dpr = Math.min(devicePixelRatio || 1, innerWidth <= 760 ? 1.5 : 2), r = cv.getBoundingClientRect();
   cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
   return { dpr, w: r.width, h: r.height };
 }
@@ -838,6 +843,7 @@ function sizeCanvases() {
 
 // ── frame loop: smoothed cursor → lean/parallax, blink, canvases, picker swing ──
 const ptrSm = { x: 0, y: 0 };
+let frameNo = 0, pickerScrollHold = false;
 let lastNow = performance.now(), blinkAt = 2.5, blinkT = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -867,7 +873,8 @@ function frame(now) {
   const sy = blinkT > 0 ? .12 : 1;
   for (const p of pupils) p.style.transform = `translate(${(ptrSm.x * 5).toFixed(1)}px,${(ptrSm.y * 3.5).toFixed(1)}px) scaleY(${sy})`;
 
-  drawNight(dt);
+  // star canvas at half rate, and paused entirely while the picker scrolls
+  if (!pickerScrollHold && ++frameNo % 2 === 0) drawNight(dt * 2);
   swingPicker(now);
 }
 
