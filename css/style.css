@@ -306,6 +306,10 @@ button.bgpanel__big:hover, button.bgpanel__big:focus-visible { filter: brightnes
   /* low-end phones: the per-letter backdrop-blur layer is the costliest paint on
      the page — hide it; the base layer's gradient fill + rim still reads as glass */
   .bigname__glass { display: none; }
+  /* without the glass blur layer the base letters are too faint on phones —
+     brighten the gradient fill + rim directly (cheap, no backdrop cost) */
+  .bigname__base i { background: linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,.10)); -webkit-text-stroke: 1.5px rgba(255,255,255,.55); }
+  :root[data-sky='day'] .bigname__base i { background: linear-gradient(180deg, rgba(16,28,52,.42), rgba(16,28,52,.14)); -webkit-text-stroke: 1.5px rgba(16,28,52,.5); }
   .bigname i { animation-duration: .45s; }
   .nav__more { display: block; }
   .nav__links {

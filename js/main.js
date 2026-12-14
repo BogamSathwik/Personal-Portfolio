@@ -152,6 +152,7 @@ function applyTheme(id, rewrite = true, animate = true) {
   // a slightly larger scale — no glyph snap, no clip mismatch, no size jump.
   // Rapid re-switches just update the pending target; one animation at a time.
   if (nameAnim) return;
+  document.fonts?.load(face).catch(() => {}); // start loading now, so the midpoint swap uses real metrics
   stage.classList.add('is-name-switching'); // pause the ambient float during the switch
   nameAnim = big.animate([
     { opacity: 1, scale: '1', easing: 'cubic-bezier(.4,0,.7,.4)' },
@@ -486,7 +487,7 @@ function layout() {
   // giant name size first (mobile mascot sizing depends on where the name sits)
   stage.style.setProperty('--name-size', '100px');
   const natural = big.firstElementChild?.offsetWidth || 1;
-  const nameSize = Math.min(100 * w * .93 / natural, h * .5);
+  const nameSize = Math.min(100 * w * (narrow ? .88 : .93) / natural, h * .5);
   stage.style.setProperty('--name-size', nameSize.toFixed(1) + 'px');
   const sr = stage.getBoundingClientRect();
   let nameY = null;
@@ -778,7 +779,7 @@ pickerList.addEventListener('keydown', (e) => {
 LOOKS.forEach((v, i) => {
   const b = el('button', 'picker__item');
   b.type = 'button'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', v.label); b.tabIndex = -1;
-  const thumb = el('span', 'picker__thumb', v.label[0]);
+  const thumb = el('span', 'picker__thumb');
   if (v.thumb) { thumb.textContent = ''; thumb.style.backgroundImage = `url("${v.thumb}")`; thumb.style.backgroundSize = 'cover'; }
   if (v.id === 'sketch') thumb.style.background = 'radial-gradient(circle at 50% 38%, #e8e0cc 0 30%, #8a7f68 31% 62%, #4a4234 63% 100%)';
   b.appendChild(thumb);
@@ -897,6 +898,13 @@ window.addEventListener('resize', () => {
 document.fonts?.ready.then(() => { layout(); buildGlass(); });
 // preload every look's display font while idle, so switching never waits on a download
 ['400 80px Anton', '900 80px "Londrina Solid"'].forEach((f) => document.fonts?.load(f).catch(() => {}));
+// If a display font finishes loading late, refit everything once (the name
+// is measured with fallback metrics until then and can overflow the edges).
+let lateFontTimer = 0;
+document.fonts?.addEventListener?.('loadingdone', () => {
+  clearTimeout(lateFontTimer);
+  lateFontTimer = setTimeout(() => layout(), 60);
+});
 
 applyTheme(LOOKS[0].id, true);
 fitMoon();
