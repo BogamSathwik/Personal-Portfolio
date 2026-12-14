@@ -220,6 +220,7 @@ lookNote.style.setProperty('--i', menu.length); lookNote.style.setProperty('--at
 labelsEl.appendChild(lookNote);
 const backBtn = el('button', 'label label--back', '× Close');
 backBtn.type = 'button'; backBtn.tabIndex = -1;
+backBtn.style.setProperty('--at', 'translate(-50%, 0)'); // centre on the mascot's x (was missing → pill sat right of centre)
 backBtn.addEventListener('click', () => setMode('idle'));
 labelsEl.appendChild(backBtn);
 
