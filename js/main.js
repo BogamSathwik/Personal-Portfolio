@@ -525,7 +525,7 @@ document.querySelectorAll('.nav [data-action]').forEach((b) => b.addEventListene
 
 // ── layout ──
 function layout() {
-  const w = stage.clientWidth, h = stage.clientHeight;
+  const w = stage.clientWidth, h = stage.clientHeight - 72; // visible height (stage extends 72px below the fold)
   if (!w || !h) return;
   const narrow = w <= 760;
   G.narrow = narrow; G.w = w; G.h = h;
@@ -546,10 +546,10 @@ function layout() {
 
   // mascot size (--m-size is the portrait HEIGHT; width = .75 × height, see CSS).
   // Phones: big close crop — the top of the hair (19% down the portrait, plus the
-  // portrait is pushed 6% below the stage bottom so its lower edge never shows)
-  // tucks just behind the name: divisor = 1 - .19 - .06 = .75.
+  // portrait pushed ~4% below the visible bottom so its lower edge never shows)
+  // tucks just behind the name: divisor = 1 - .19 - .04 = .77.
   const size = narrow
-    ? Math.round(clamp((h - (nameY + nameSize * .12)) / .75, h * .58, h * .94))
+    ? Math.round(clamp((h - (nameY + nameSize * .12)) / .77, h * .58, h * .94))
     : Math.round(clamp(h * .96, 440, 960));
   stage.style.setProperty('--m-size', size + 'px');
   void mascotEl.offsetHeight;
@@ -707,7 +707,7 @@ function paintSky() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDay() ? '#7ea8d8' : '#03050b');
 }
 function fitMoon() {
-  const w = stage.clientWidth, h = Math.max(stage.clientHeight, 520), k = Math.max(w / 1280, h / 720);
+  const w = stage.clientWidth, h = Math.max(stage.clientHeight - 72, 520), k = Math.max(w / 1280, h / 720);
   root.style.setProperty('--moon-x', ((w - 1280 * k) * .5 + 925 * k).toFixed(0) + 'px');
   root.style.setProperty('--moon-y', ((h - 720 * k) * .75 + 100 * k).toFixed(0) + 'px');
   root.style.setProperty('--sun-drop', ((575 - 100) * k + 120).toFixed(0) + 'px');

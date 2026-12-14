@@ -160,7 +160,7 @@ button.bgpanel__big:hover, button.bgpanel__big:focus-visible { filter: brightnes
 
 /* ── Mascot ── */
 .mascot2d {
-  position: absolute; z-index: 10; left: 50%; bottom: calc(var(--m-size) * -0.06); transform: translateX(-50%);
+  position: absolute; z-index: 10; left: 50%; bottom: calc(72px - max(28px, var(--m-size) * .04)); transform: translateX(-50%);
   width: calc(var(--m-size) * .75); height: var(--m-size); pointer-events: none; outline: none;
   transform-origin: 50% 100%;
   opacity: .01; transition: opacity .5s ease .15s, transform .55s var(--ease);
