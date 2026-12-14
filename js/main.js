@@ -266,7 +266,12 @@ pcard.innerHTML = '<span class="pcard__name"></span><span class="pcard__about"><
 stage.appendChild(pcard);
 const pName = pcard.querySelector('.pcard__name'), pAbout = pcard.querySelector('.pcard__about'),
       pVisit = pcard.querySelector('.pcard__visit'), pClose = pcard.querySelector('.pcard__close');
-let openProject = -1;
+let openProject = -1, projectSwitchTimer = 0;
+function markProjectSwitching() {
+  stage.classList.add('is-project-switching');
+  clearTimeout(projectSwitchTimer);
+  projectSwitchTimer = setTimeout(() => stage.classList.remove('is-project-switching'), 650);
+}
 const backdropEls = [];
 
 function seeded(i, k) { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5; return x - Math.floor(x); }
@@ -343,11 +348,13 @@ function toggleBackdrop(i, chip) {
     sfx.swap();
   } else { pcard.classList.remove('is-on'); sfx.close(); }
   syncProjectRows();
+  markProjectSwitching();
 }
 function closeBackdrop() {
   backdropEls.forEach((b) => b.classList.remove('is-on'));
   openProject = -1; pcard.classList.remove('is-on');
   syncProjectRows();
+  markProjectSwitching();
 }
 pClose.addEventListener('click', () => { closeBackdrop(); setMode('idle'); });
 
@@ -912,8 +919,8 @@ function frame(now) {
   const sy = blinkT > 0 ? .12 : 1;
   for (const p of pupils) p.style.transform = `translate(${(ptrSm.x * 5).toFixed(1)}px,${(ptrSm.y * 3.5).toFixed(1)}px) scaleY(${sy})`;
 
-  // star canvas at half rate, and paused entirely while the picker scrolls
-  if (!pickerScrollHold && ++frameNo % 2 === 0) drawNight(dt * 2);
+  // star canvas at half rate, and paused while the picker scrolls or a project backdrop is changing
+  if (!pickerScrollHold && !stage.classList.contains('is-project-switching') && ++frameNo % 2 === 0) drawNight(dt * 2);
   swingPicker(now);
 }
 
