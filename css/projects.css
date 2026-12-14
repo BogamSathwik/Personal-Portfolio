@@ -1,7 +1,7 @@
 /* Project backdrops: clicking a project logo expands its world from the chip
    position (circular clip-path) and shows a pill card on top. */
 .pcard {
-  position: absolute; z-index: 32; left: 50%; top: 86px; translate: -50% -12px;
+  position: absolute; z-index: 26; left: 50%; top: 86px; translate: -50% -12px; /* below the nav (30) so the three-line menu always opens in front of this popup */
   display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 18px; border-radius: 999px;
   background: var(--glass-panel); box-shadow: var(--glass-edge);
   -webkit-backdrop-filter: blur(20px) saturate(1.5) brightness(1.08); backdrop-filter: blur(20px) saturate(1.5) brightness(1.08);
