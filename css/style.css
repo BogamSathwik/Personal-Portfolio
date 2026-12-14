@@ -150,7 +150,9 @@ button.bgpanel__big:hover, button.bgpanel__big:focus-visible { filter: brightnes
   opacity: .01; transition: opacity .5s ease .15s, transform .55s var(--ease);
 }
 .is-ready .mascot2d { opacity: 1; }
-.mascot2d__bob { position: absolute; inset: 0; transform: translate3d(var(--lean-x,0px), var(--lean-y,0px), 0) rotate(var(--lean-r,0deg)); transform-origin: 50% 95%; }
+.mascot2d__bob { position: absolute; inset: 0; transform: translate3d(var(--lean-x,0px), var(--lean-y,0px), 0) rotate(var(--lean-r,0deg)); transform-origin: 50% 95%; transition: scale .55s var(--ease); }
+/* Projects open: the mascot shrinks a little so every project chip is fully visible */
+.stage[data-mode='projects'] .mascot2d__bob { scale: .82; }
 .mascot2d__squash { position: absolute; inset: 0; transform-origin: 50% 95%; animation: breathe 3.6s ease-in-out infinite; }
 @keyframes breathe { 0%,100% { scale: 1 1; } 50% { scale: 1.006 1.014; } }
 .mascot2d__svg, .mascot2d__img { width: 100%; height: 100%; display: block; }
@@ -289,6 +291,7 @@ button.bgpanel__big:hover, button.bgpanel__big:focus-visible { filter: brightnes
   .nav { top: max(12px, env(safe-area-inset-top)); }
   /* About/Contact: shrink the mascot to the bottom so the stacked panels get the top half */
   .stage[data-mode='about'] .mascot2d, .stage[data-mode='contact'] .mascot2d { transform: translateX(-50%) scale(.58); }
+  .stage[data-mode='projects'] .mascot2d__bob { scale: .68; }
   .hint { font-size: 21px; }
   .label:not(.label--back) { font-size: 25px; }
   .nav__more { display: block; }

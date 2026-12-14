@@ -492,7 +492,7 @@ function layout() {
       });
       continue;
     }
-    const R = Math.max(2.05 * U, G.half + chip * .9);
+    const R = Math.max(2.35 * U, G.half + chip * 1.15);
     const Rx = Math.min(R, w / 2 - chip / 2 - 30);
     const topChip = chips.length % 2 === 1 && chips.length > 1 ? chips.length - 1 : -1;
     const sides = topChip < 0 ? chips.length : chips.length - 1;
@@ -500,7 +500,9 @@ function layout() {
     chips.forEach((node, i) => {
       if (i === topChip) {
         node.style.setProperty('--tx', '0px');
-        node.style.setProperty('--ty', (-(1.3 * U + chip * .8)).toFixed(1) + 'px');
+        // keep the top chip clear of the nav pill on short screens
+        const topTy = Math.max(-(1.55 * U + chip * .9), 96 + chip / 2 - cy);
+        node.style.setProperty('--ty', topTy.toFixed(1) + 'px');
         return;
       }
       const side = i % 2, row = Math.floor(i / 2), rows = perSide[side];
