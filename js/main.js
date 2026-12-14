@@ -101,6 +101,26 @@ function applyThemeVars(t) {
 }
 function rebuildName() { layout(); stage.classList.add('name-ready'); }
 
+// Letter-by-letter reveal (first letter first) used after a look switch's
+// font swap. WAAPI so it composes with the CSS float/entrance animations
+// instead of replacing them; cancelled cleanly on rapid re-switches.
+function revealName() {
+  const blur = innerWidth <= 760 ? '0px' : '5px';
+  big.querySelectorAll('i').forEach((l) => {
+    l.getAnimations().forEach((a) => { if (a.id === 'name-reveal') a.cancel(); });
+    const a = l.animate([
+      { opacity: 0, transform: 'translateY(.07em) scale(.96)', filter: `blur(${blur})` },
+      { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0px)' },
+    ], {
+      duration: 360,
+      delay: Number(l.style.getPropertyValue('--i') || 0) * 32,
+      easing: 'cubic-bezier(.22,1,.36,1)',
+      fill: 'backwards',
+    });
+    a.id = 'name-reveal';
+  });
+}
+
 function applyTheme(id, rewrite = true, animate = true) {
   const next = THEMES[id] || THEMES.classic;
   theme = next;
@@ -134,19 +154,19 @@ function applyTheme(id, rewrite = true, animate = true) {
   if (nameAnim) return;
   const blur = innerWidth <= 760 ? '0px' : '8px'; // no filter repaint cost on phones
   nameAnim = big.animate([
+    { opacity: 1, scale: '1', filter: 'blur(0px)', easing: 'cubic-bezier(.4,0,.7,.4)' },
+    { opacity: 0, scale: '.985', filter: `blur(${blur})`, offset: .18 },
     { opacity: 1, scale: '1', filter: 'blur(0px)' },
-    { opacity: 0, scale: '.985', filter: `blur(${blur})` },
-    { opacity: 0, scale: '1.012', filter: `blur(${blur})` },
-    { opacity: 1, scale: '1', filter: 'blur(0px)' },
-  ], { duration: 480, easing: 'cubic-bezier(.22,1,.36,1)' });
+  ], { duration: 620, easing: 'cubic-bezier(.22,1,.36,1)' });
   setTimeout(() => {
     stage.dataset.look = pendingLook;
     applyThemeVars(theme);
     rebuildName();
+    revealName(); // letters appear first-to-last right after the swap
     // if that font somehow still isn't in, fix the clips the moment it arrives
     const f = faceOf(theme);
     if (!document.fonts?.check(f)) document.fonts?.load(f).then(() => rebuildName()).catch(() => {});
-  }, 190);
+  }, 115);
   nameAnim.onfinish = nameAnim.oncancel = () => { nameAnim = null; };
 }
 
@@ -724,9 +744,9 @@ function showVariant(i, animate = true) {
     // full-size portrait was the main source of switch lag on low-end phones.
     mascotEl.animate([
       { opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)' },
-      { opacity: .25, transform: `translateX(-50%) translateY(${-dir * 3}%) scale(.975)`, offset: .45 },
+      { opacity: .25, transform: `translateX(-50%) translateY(${-dir * 3}%) scale(.975)`, offset: .2 },
       { opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)' },
-    ], { duration: 480, easing: 'cubic-bezier(.22,1,.36,1)' });
+    ], { duration: 620, easing: 'cubic-bezier(.22,1,.36,1)' });
   }
   if (isPanelMode(mode)) { renderPanel(mode); layoutPanel(); }
 }
