@@ -30,9 +30,10 @@
   --g-rim: rgba(255,255,255,.85); --g-rim-w: 1.5px; --g-hi: rgba(255,255,255,.45);
 }
 * { box-sizing: border-box; }
-html, body { height: 100%; }
+html { height: 100%; background: var(--bg); overscroll-behavior-y: auto; }
+body { height: 100%; }
 body {
-  margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); touch-action: manipulation;
+  margin: 0; overflow-x: clip; overflow-y: clip; background: var(--bg); color: var(--ink); touch-action: manipulation;
   font-family: var(--ui); -webkit-font-smoothing: antialiased;
   transition: background-color .6s ease, color .6s ease;
 }
@@ -40,7 +41,7 @@ button { font: inherit; color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ── Stage ── */
-.stage { position: relative; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; overflow: clip; isolation: isolate; }
+.stage { position: relative; height: 100vh; height: 100svh; height: 100dvh; min-height: 520px; overflow: hidden; overflow: clip; isolation: isolate; }
 /* film grain over everything */
 .stage::after {
   content: ''; position: absolute; inset: -120px; z-index: 15; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
@@ -249,6 +250,25 @@ button.bgpanel__big:hover, button.bgpanel__big:focus-visible { filter: brightnes
   transition: opacity .25s, transform .35s var(--spring);
 }
 .toast.is-on { opacity: 1; transform: translate(-50%,0); }
+
+/* built-in pull-to-refresh indicator (touch only; shown while pulling down) */
+.ptr {
+  position: absolute; z-index: 45; left: 50%; top: calc(76px + env(safe-area-inset-top));
+  display: flex; align-items: center; gap: 9px; padding: 9px 16px; border-radius: 999px;
+  background: var(--glass); box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap;
+  transform: translate(-50%,-14px); opacity: 0; pointer-events: none;
+  transition: opacity .25s ease;
+}
+.ptr.is-ready { border: 1px solid rgba(110,220,150,.55); }
+.ptr__spinner {
+  width: 16px; height: 16px; flex: none; border-radius: 50%;
+  border: 2px solid rgba(var(--ink-rgb),.25); border-top-color: var(--ink);
+  animation: ptr-spin .7s linear infinite;
+}
+.ptr.is-ready .ptr__spinner { border-top-color: #5fd68a; }
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
 
 /* ── Look picker ── */
 .picker {

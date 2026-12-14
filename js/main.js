@@ -740,6 +740,41 @@ function paintSound() {
 soundBtn.addEventListener('click', () => { setMuted(!isMuted()); paintSound(); sfx.click(); });
 paintSound();
 
+// ── built-in pull-to-refresh (touch) ──
+// The app-shell layout (clipped stage) makes Chrome's native pull-to-refresh
+// unreliable, so track a downward pull that starts in the top part of the
+// screen (but not on buttons, links, or the picker list) and reload on release.
+const pullEl = $('#pullRefresh');
+const pullText = pullEl.querySelector('.ptr__text');
+let ptrStartY = null, ptrDy = 0;
+stage.addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  if (!t || t.clientY > innerHeight * .4 || e.target.closest('button, a, .picker__list')) return;
+  ptrStartY = t.clientY; ptrDy = 0;
+}, { passive: true });
+stage.addEventListener('touchmove', (e) => {
+  if (ptrStartY == null) return;
+  ptrDy = e.touches[0].clientY - ptrStartY;
+  if (ptrDy <= 8) return;
+  e.preventDefault();
+  const pull = Math.min(ptrDy * .5, 92);
+  pullEl.style.opacity = String(Math.min(1, ptrDy / 40));
+  pullEl.style.transform = `translate(-50%, ${pull - 14}px)`;
+  const ready = ptrDy >= 85;
+  pullEl.classList.toggle('is-ready', ready);
+  pullText.textContent = ready ? 'Release to refresh' : 'Pull to refresh';
+}, { passive: false });
+const endPull = () => {
+  if (ptrStartY == null) return;
+  const reload = ptrDy >= 85;
+  ptrStartY = null; ptrDy = 0;
+  pullEl.style.opacity = '0';
+  pullEl.classList.remove('is-ready');
+  if (reload) location.reload();
+};
+stage.addEventListener('touchend', endPull);
+stage.addEventListener('touchcancel', endPull);
+
 // ── look picker (wheel) ──
 const pickerName = $('#pickerName'), pickerCount = $('#pickerCount');
 const pad2 = (n) => String(n).padStart(2, '0');
