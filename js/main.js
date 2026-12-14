@@ -519,7 +519,7 @@ function layout() {
   G.nameY = nameY;
   stage.style.setProperty('--name-y', nameY.toFixed(1) + 'px');
   big.style.setProperty('--spot', Math.round(clamp(nameSize * .75, 140, 320)) + 'px');
-  if (stage.classList.contains('name-ready') && !narrow) buildGlass(); // glass layer is hidden on phones (perf)
+  if (stage.classList.contains('name-ready')) buildGlass();
 
   // menu arrows + labels
   for (const m of menu) {
