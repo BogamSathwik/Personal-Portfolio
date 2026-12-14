@@ -254,7 +254,7 @@ const bursts = {
   projects: makeBurst('project', PROJECTS.map((p, i) => ({
     label: p.name, color: p.color, mono: !p.logo,
     face: p.logo ? `<img src="${esc(p.logo)}" alt="" draggable="false">` : esc(initials(p.name)),
-    onClick: (chip) => toggleBackdrop(i, chip),
+    onClick: (chip) => handleProjectTap(i, chip),
     url: p.url,
   }))),
 };
@@ -309,6 +309,24 @@ function buildBackdrop(p, idx) {
   return bd;
 }
 
+// Single tap/click = preview (backdrop + top Visit card).
+// Fast second tap/click on the same project = open its link directly.
+let lastProjectTap = { i: -1, t: 0 };
+function handleProjectTap(i, el) {
+  const now = performance.now();
+  if (lastProjectTap.i === i && now - lastProjectTap.t < 350) {
+    lastProjectTap = { i: -1, t: 0 };
+    sfx.swap();
+    window.open(PROJECTS[i].url, '_blank', 'noopener');
+    return;
+  }
+  lastProjectTap = { i, t: now };
+  toggleBackdrop(i, el);
+}
+function syncProjectRows() {
+  document.querySelectorAll('.project-row').forEach((r, j) => r.classList.toggle('is-active', j === openProject));
+}
+
 function toggleBackdrop(i, chip) {
   if (!backdropEls.length) PROJECTS.forEach((p, j) => backdropEls.push(buildBackdrop(p, j)));
   const bd = backdropEls[i];
@@ -324,12 +342,32 @@ function toggleBackdrop(i, chip) {
     pcard.classList.add('is-on');
     sfx.swap();
   } else { pcard.classList.remove('is-on'); sfx.close(); }
+  syncProjectRows();
 }
 function closeBackdrop() {
   backdropEls.forEach((b) => b.classList.remove('is-on'));
   openProject = -1; pcard.classList.remove('is-on');
+  syncProjectRows();
 }
 pClose.addEventListener('click', () => { closeBackdrop(); setMode('idle'); });
+
+// Mobile project list: icon + heading + description per project.
+// Tap = preview (backdrop + top Visit card); double-tap = open the link.
+const projectListEl = $('#projectList');
+PROJECTS.forEach((p, i) => {
+  const row = el('button', 'project-row');
+  row.type = 'button';
+  row.style.setProperty('--i', i);
+  row.style.setProperty('--brand', p.color);
+  row.setAttribute('aria-label', `${p.name} — ${p.about}. Tap for preview, double tap to open the site`);
+  const face = p.logo ? `<img src="${esc(p.logo)}" alt="" draggable="false">` : esc(initials(p.name));
+  row.innerHTML =
+    `<span class="project-row__icon${p.logo ? '' : ' project-row__icon--mono'}">${face}</span>` +
+    `<span class="project-row__text"><strong>${esc(p.name)}</strong><small>${esc(p.about)}</small></span>` +
+    `<span class="project-row__go" aria-hidden="true">›</span>`;
+  row.addEventListener('click', () => handleProjectTap(i, row));
+  projectListEl.appendChild(row);
+});
 
 // ── toast ──
 function showToast(text) {
