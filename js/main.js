@@ -544,9 +544,11 @@ function layout() {
   }
 
   // mascot size (--m-size is the portrait HEIGHT; width = .75 × height, see CSS).
-  // Phones: big close crop — the top of the hair (19% down the portrait) tucks just behind the name.
+  // Phones: big close crop — the top of the hair (19% down the portrait, plus the
+  // portrait is pushed 6% below the stage bottom so its lower edge never shows)
+  // tucks just behind the name: divisor = 1 - .19 - .06 = .75.
   const size = narrow
-    ? Math.round(clamp((h - (nameY + nameSize * .12)) / .81, h * .58, h * .94))
+    ? Math.round(clamp((h - (nameY + nameSize * .12)) / .75, h * .58, h * .94))
     : Math.round(clamp(h * .96, 440, 960));
   stage.style.setProperty('--m-size', size + 'px');
   void mascotEl.offsetHeight;

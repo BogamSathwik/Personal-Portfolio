@@ -30,7 +30,7 @@
   --g-rim: rgba(255,255,255,.85); --g-rim-w: 1.5px; --g-hi: rgba(255,255,255,.45);
 }
 * { box-sizing: border-box; }
-html { height: 100%; background: var(--bg); overscroll-behavior-y: auto; }
+html { height: 100%; background: var(--bg); overscroll-behavior-y: auto; overflow-y: clip; }
 body { height: 100%; }
 body {
   margin: 0; overflow-x: clip; overflow-y: clip; background: var(--bg); color: var(--ink); touch-action: manipulation;
@@ -41,7 +41,10 @@ button { font: inherit; color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ── Stage ── */
-.stage { position: relative; height: 100vh; height: 100svh; height: 100dvh; min-height: 520px; overflow: hidden; overflow: clip; isolation: isolate; }
+/* Stage is deliberately 72px taller than the viewport: the extra band sits
+   below the fold, so the mascot's bottom edge (and any dvh/svh mismatch
+   strip) can never show on any phone. */
+.stage { position: relative; height: calc(100vh + 72px); height: calc(100svh + 72px); height: calc(100dvh + 72px); min-height: 520px; overflow: hidden; overflow: clip; isolation: isolate; }
 /* film grain over everything */
 .stage::after {
   content: ''; position: absolute; inset: -120px; z-index: 15; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
@@ -154,7 +157,7 @@ button.bgpanel__big:hover, button.bgpanel__big:focus-visible { filter: brightnes
 
 /* ── Mascot ── */
 .mascot2d {
-  position: absolute; z-index: 10; left: 50%; bottom: 0; transform: translateX(-50%);
+  position: absolute; z-index: 10; left: 50%; bottom: calc(var(--m-size) * -0.06); transform: translateX(-50%);
   width: calc(var(--m-size) * .75); height: var(--m-size); pointer-events: none; outline: none;
   transform-origin: 50% 100%;
   opacity: .01; transition: opacity .5s ease .15s, transform .55s var(--ease);
